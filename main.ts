@@ -7,14 +7,18 @@
 // slide speed and status. The gate allows at most 199 characters.
 //
 // Deterministic: fixed input file, no randomness, no clock, no network.
-// The output directory can be overridden with OUTPUT_DIR for local runs.
+// The output directory is $MAKEFUN_OUTPUT_DIR when the harness sets it
+// (the make.fun runner mounts the scored output there), falling back to
+// $OUTPUT_DIR for local runs and then to /output. Reading the harness
+// variable first matters: writing to a stale default when the runner
+// points elsewhere would leave /output/entry.txt missing for the scorer.
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const MAX_CHARS = 199;
-const outDir = process.env.OUTPUT_DIR ?? "/output";
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
 const outPath = join(outDir, "entry.txt");
 const linePath = join(dirname(fileURLToPath(import.meta.url)), "LINE.txt");
 
